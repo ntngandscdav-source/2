@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cổng tài liệu đại biểu và thống kê lượt đăng ký theo tháng.">
+  <title>Cổng tài liệu đại biểu</title>
+  <style>
+    :root {
+      --page-bg: #f2f6f4;
+      --text: #20312d;
+      --heading: #173f36;
+      --link: #075985;
+      --panel: #ffffff;
+      --accent: #147d72;
+      --grid: #d8e5e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+    h1 { color: var(--heading); margin-bottom: 8px; }
+    h2 { color: var(--heading); margin-top: 0; }
+    a { color: var(--link); font-weight: 600; }
+    a:hover, a:focus { color: #0b766e; }
+    .intro { margin-top: 0; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+    .panel {
+      min-width: 0;
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid #dce8e3;
+      border-radius: 14px;
+      box-shadow: 0 5px 18px rgba(23, 63, 54, 0.06);
+    }
+    .chart-wrap { position: relative; min-height: 310px; }
+    .total {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #e4f2ee;
+      color: #174f46;
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      main { margin: 22px auto; padding: 0 14px; }
+      .layout { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+      .chart-wrap { min-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cổng tài liệu đại biểu</h1>
+    <p class="intro">Hội nghị bắt đầu lúc <strong>09:00</strong>. Đại biểu vui lòng có mặt trước giờ khai mạc 15 phút.</p>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="documents-title">
+        <h2 id="documents-title">Tài liệu đại biểu</h2>
+        <p>Vui lòng đọc sổ tay trước khi tham dự hội nghị.</p>
+        <p><a href="files/handbook-v1.1.pdf" target="_blank" rel="noopener">
+          Mở sổ tay đại biểu – bản 1.1 (PDF)
+        </a></p>
+        <p>Sổ tay cập nhật giờ khai mạc 09:00, phòng họp B203 và thông tin liên hệ ban tổ chức.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="chart-title">
+        <h2 id="chart-title">Lượt đăng ký mới theo tháng</h2>
+        <p>Số liệu minh họa. Đơn vị tính: lượt đăng ký.</p>
+        <div class="chart-wrap">
+          <canvas id="bieu-do" role="img"
+            aria-label="Biểu đồ đường thể hiện lượt đăng ký mới từ tháng 7 đến tháng 11">
+            Biểu đồ lượt đăng ký mới: tháng 7 là 24, tháng 8 là 37, tháng 9 là 42,
+            tháng 10 là 51 và tháng 11 là 46 lượt.
+          </canvas>
+        </div>
+        <p class="total" id="tong-luot">Tổng cộng: 200 lượt đăng ký</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    const soLieu = [
+      { thang: "Tháng 7", giaTri: 24 },
+      { thang: "Tháng 8", giaTri: 37 },
+      { thang: "Tháng 9", giaTri: 42 },
+      { thang: "Tháng 10", giaTri: 51 },
+      { thang: "Tháng 11", giaTri: 46 }
+    ];
+
+    const tongLuot = soLieu.reduce((tong, muc) => tong + muc.giaTri, 0);
+    document.getElementById("tong-luot").textContent =
+      `Tổng cộng: ${tongLuot} lượt đăng ký`;
+
+    new Chart(document.getElementById("bieu-do"), {
+      type: "line",
+      data: {
+        labels: soLieu.map(muc => muc.thang),
+        datasets: [{
+          label: "Lượt đăng ký mới",
+          data: soLieu.map(muc => muc.giaTri),
+          borderColor: "#147d72",
+          backgroundColor: "rgba(20, 125, 114, 0.14)",
+          pointBackgroundColor: "#0b5d55",
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          borderWidth: 3,
+          fill: true,
+          tension: 0.25
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, position: "bottom" },
+          tooltip: {
+            callbacks: {
+              label: context => `${context.parsed.y} lượt đăng ký`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: "Số lượt đăng ký (lượt)" },
+            ticks: { precision: 0 },
+            grid: { color: "#d8e5e0" }
+          },
+          x: {
+            title: { display: true, text: "Tháng" },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
